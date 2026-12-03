@@ -2,10 +2,13 @@
 
 from __future__ import annotations
 
+from pathlib import Path
 import unittest
+from unittest.mock import patch
 
 from src.config.constants import (
     FACTORIAL_CODE_MAP,
+    LEE_FILTER_LABEL,
     MAP_LAYER_SPECS,
     MORPHOLOGY_OPTIONS,
     SPECKLE_OPTIONS,
@@ -50,9 +53,7 @@ class RepositoryTests(unittest.TestCase):
             "K5",
         )
         self.assertEqual(
-            resolve_config_code(
-                "Refined Lee Filter (5x5)", "Morphological Closing (3x3)"
-            ),
+            resolve_config_code(LEE_FILTER_LABEL, "Morphological Closing (3x3)"),
             "K9",
         )
 
@@ -60,6 +61,11 @@ class RepositoryTests(unittest.TestCase):
         df = build_k1_k9_dataframe(self.data)
         self.assertEqual(len(df), 9)
         self.assertEqual(tuple(df.columns), K1_K9_COLUMN_NAMES)
+
+        k1 = get_config_metrics(self.data, "K1")
+        self.assertIsNotNone(k1)
+        self.assertIsNotNone(k1["f1_score"])
+
         k3 = get_config_metrics(self.data, "K3")
         self.assertIsNotNone(k3)
         self.assertAlmostEqual(k3["f1_score"], 0.605, places=3)
@@ -75,10 +81,14 @@ class RepositoryTests(unittest.TestCase):
             self.assertIsNotNone(get_otsu_for_filter(self.data, sp))
 
     def test_map_layer_specs_and_folium_builder(self) -> None:
+        self.assertIn("enl_zone", MAP_LAYER_SPECS)
         self.assertIn("s1_raw", MAP_LAYER_SPECS)
         self.assertIn("ref_mndwi", MAP_LAYER_SPECS)
         for i in range(1, 10):
             self.assertIn(f"K{i}", MAP_LAYER_SPECS)
+        for code in ("K1", "K3", "K5", "K9"):
+            self.assertIn(f"err_{code}", MAP_LAYER_SPECS)
+
         fmap = build_gee_folium_map(
             layer_keys=["ref_mndwi", "K9"],
             tile_urls={"K9": "https://example.com/{z}/{x}/{y}"},
@@ -90,20 +100,32 @@ class StreamlitAppSmokeTest(unittest.TestCase):
     def test_app_renders_and_updates_active_config(self) -> None:
         from streamlit.testing.v1 import AppTest
 
-        at = AppTest.from_file("app.py")
-        at.run(timeout=30)
-        self.assertFalse(at.exception)
+        app_path = Path(__file__).resolve().parents[1] / "app.py"
+        # Jalankan smoke test UI secara offline agar tidak menunggu komputasi live GEE
+        with (
+            patch(
+                "src.gee.pipeline.check_gee_credentials_available",
+                return_value=False,
+            ),
+            patch(
+                "src.gee.pipeline.initialize_gee",
+                return_value=(False, "Offline smoke test"),
+            ),
+        ):
+            at = AppTest.from_file(str(app_path))
+            at.run(timeout=30)
+            self.assertFalse(at.exception)
 
-        # Default: Refined Lee Filter (5x5) + Morphological Closing (3x3) -> K9
-        self.assertEqual(at.metric[0].value, "K9")
+            # Default: Lee Adaptif (pendekatan Refined Lee) (5x5) + Morphological Closing (3x3) -> K9
+            self.assertEqual(at.metric[0].value, "K9")
 
-        # Ganti ke Tanpa Filter (Raw GRD) + Morphological Closing (3x3) -> K3
-        at.sidebar.radio(key="radio_speckle_filter").set_value(
-            "Tanpa Filter (Raw GRD)"
-        )
-        at.run(timeout=30)
-        self.assertFalse(at.exception)
-        self.assertEqual(at.metric[0].value, "K3")
+            # Ganti ke Tanpa Filter (Raw GRD) + Morphological Closing (3x3) -> K3
+            at.sidebar.radio(key="radio_speckle_filter").set_value(
+                "Tanpa Filter (Raw GRD)"
+            )
+            at.run(timeout=30)
+            self.assertFalse(at.exception)
+            self.assertEqual(at.metric[0].value, "K3")
 
 
 if __name__ == "__main__":

@@ -1,14 +1,15 @@
-"""Pipeline Google Earth Engine dinamis (porting 1:1 skrip gee-v6 ke Python).
+"""Pipeline Google Earth Engine dinamis untuk segmentasi banjir Sentinel-1 SAR (K1-K9).
 
 Menghitung secara langsung dari GEE:
 1. Akuisisi Sentinel-1 IW GRD (VV), Sentinel-1 pra-banjir, SRTM, dan Sentinel-2 MNDWI.
 2. Masking lereng (< 5°) & air permanen pra-banjir (< -16 dB).
-3. Konversi dB <-> linear, Median Filter & Adaptive Lee Filter (skala linear).
-4. Equivalent Number of Looks (ENL) pada zona homogen.
-5. Histogram tetap (-30 s.d. 5 dB, 350 bucket) & Global Otsu Thresholding.
-6. Operasi Morfologi Opening & Closing untuk seluruh kombinasi K1–K9.
-7. Metrik Precision, Recall, F1-Score, IoU, Luas Banjir (km²), dan Connected Components.
-8. Tile URLs (getMapId) untuk visualisasi interaktif pada Folium/Leaflet.
+3. Konversi dB <-> linear, Median Filter, & Lee Adaptif (pendekatan Refined Lee) pada skala linear.
+4. Equivalent Number of Looks (ENL) pada kandidat zona homogen beserta diagnostik mean/stdDev dB.
+5. Proporsi air referensi pada area bebas awan (dan pembanding total ROI).
+6. Histogram tetap (-30 s.d. 5 dB, 350 bucket) & Global Otsu Thresholding.
+7. Operasi Morfologi Opening & Closing untuk seluruh kombinasi K1-K9.
+8. Metrik Precision, Recall, F1-Score, IoU, Luas Banjir (km²), Connected Components,
+   serta Tile URLs (termasuk outline kandidat zona ENL & peta error 3 warna TP/FP/FN).
 """
 
 from __future__ import annotations
@@ -21,6 +22,7 @@ from pathlib import Path
 from typing import Any
 
 from src.config.constants import (
+    DATA_FILE,
     DEFAULT_GEE_PROJECT,
     DEFAULT_PERM_WATER_DB,
     DEFAULT_PREFLOOD_END,
@@ -34,9 +36,12 @@ from src.config.constants import (
     H_MAX,
     H_MIN,
     HOMOGENEOUS_ZONE_BOUNDS,
+    LEE_FILTER_LABEL,
     MAP_LAYER_SPECS,
     ROI_BOUNDS,
 )
+
+CONFUSION_PALETTE: list[str] = ["#00C853", "#FF1744", "#FFD600"]
 
 
 @dataclass(frozen=True)
@@ -103,13 +108,12 @@ def initialize_gee(
             try:
                 ee.Initialize(project=resolved_project)
             except Exception as project_exc:
-                # Fallback ke default project yang tersimpan di kredensial lokal (jika ada)
                 try:
                     ee.Initialize()
                 except Exception:
                     raise project_exc
         return True, f"Terhubung ke Google Earth Engine (project: {resolved_project})."
-    except Exception as exc:  # noqa: BLE001 - laporkan error autentikasi GEE dengan jelas
+    except Exception as exc:  # noqa: BLE001
         return False, f"Gagal inisialisasi GEE: {exc}"
 
 
@@ -132,7 +136,7 @@ def _apply_median_filter(img_db: Any, radius: int) -> Any:
 
 
 def _apply_lee_filter(img_db: Any, radius: int) -> Any:
-    """Filter Lee adaptif non-direksional pada domain intensitas linear (gee-v6)."""
+    """Lee Adaptif (pendekatan Refined Lee) non-direksional pada skala linear."""
     import ee
 
     lin = _to_linear(img_db)
@@ -151,7 +155,7 @@ def _apply_lee_filter(img_db: Any, radius: int) -> Any:
 
 
 def _otsu_fixed(h_arr: Any) -> Any:
-    """Menghitung ambang batas Global Otsu dari output fixedHistogram (gee-v6)."""
+    """Menghitung ambang batas Global Otsu dari output fixedHistogram."""
     import ee
 
     arr = ee.Array(h_arr)
@@ -203,6 +207,15 @@ def _apply_closing(bin_img: Any, radius: int) -> Any:
     )
 
 
+def _make_confusion_map(pred_img: Any, ref_eval: Any, clear_sky_mask: Any) -> Any:
+    """Membuat peta error 3 warna: 1=TP (Hijau), 2=FP (Merah), 3=FN (Kuning)."""
+    pred = pred_img.updateMask(clear_sky_mask).unmask(0)
+    tp = pred.eq(1).And(ref_eval.eq(1)).multiply(1)
+    fp = pred.eq(1).And(ref_eval.eq(0)).multiply(2)
+    fn = pred.eq(0).And(ref_eval.eq(1)).multiply(3)
+    return tp.add(fp).add(fn).selfMask().updateMask(clear_sky_mask)
+
+
 def _build_tile_url(ee_img: Any, vis_params: dict[str, Any]) -> str:
     map_id = ee_img.getMapId(vis_params)
     return str(map_id["tile_fetcher"].url_format)
@@ -212,7 +225,7 @@ def run_gee_v6_pipeline(
     cfg: GeeRunConfig,
     progress_cb: Callable[[float, str], None] | None = None,
 ) -> dict[str, Any]:
-    """Menjalankan seluruh pipeline gee-v6 pada Google Earth Engine secara dinamis."""
+    """Menjalankan seluruh pipeline segmentasi banjir Sentinel-1 SAR di GEE secara dinamis."""
     import ee
 
     def _notify(fraction: float, text: str) -> None:
@@ -267,7 +280,11 @@ def run_gee_v6_pipeline(
         mndwi.gt(0.0).And(valid_mask).And(clear_sky_mask).rename("ref")
     )
 
-    prop_air = ref_flood.reduceRegion(
+    # Proporsi air referensi: versi bebas awan (updateMask) dan pembanding total ROI
+    prop_air_clear_sky = ref_flood.updateMask(clear_sky_mask).reduceRegion(
+        reducer=ee.Reducer.mean(), geometry=roi, scale=10, maxPixels=1e9
+    ).get("ref")
+    prop_air_total_roi = ref_flood.reduceRegion(
         reducer=ee.Reducer.mean(), geometry=roi, scale=10, maxPixels=1e9
     ).get("ref")
 
@@ -277,6 +294,16 @@ def run_gee_v6_pipeline(
     s1_raw_db = s1_flood.rename("VV_dB")
     s1_med_db = _apply_median_filter(s1_raw_db, cfg.speckle_radius)
     s1_lee_db = _apply_lee_filter(s1_raw_db, cfg.speckle_radius)
+
+    # Diagnostik kualitas kandidat zona homogen ENL (target mean < -16 dB)
+    enl_zone_diag = s1_raw_db.reduceRegion(
+        reducer=ee.Reducer.mean().combine(
+            reducer2=ee.Reducer.stdDev(), sharedInputs=True
+        ),
+        geometry=homogeneous_zone,
+        scale=10,
+        maxPixels=1e8,
+    )
 
     def _compute_enl(img_db: Any) -> Any:
         lin = _to_linear(img_db)
@@ -307,7 +334,7 @@ def run_gee_v6_pipeline(
     th_med, hist_med = _otsu_and_hist(s1_med_db)
     th_lee, hist_lee = _otsu_and_hist(s1_lee_db)
 
-    # Segmentasi & 9 konfigurasi K1–K9
+    # Segmentasi & 9 konfigurasi K1-K9
     k1 = s1_raw_db.lt(th_raw).And(valid_mask).rename("flood")
     k2 = _apply_opening(k1, cfg.morph_radius)
     k3 = _apply_closing(k1, cfg.morph_radius)
@@ -368,14 +395,16 @@ def run_gee_v6_pipeline(
             }
         )
 
-    _notify(0.15, "Menghitung ENL, Otsu, histogram, dan akurasi piksel K1–K9 di GEE...")
-    # 1. Batch statistik skalar, ENL, Otsu, histogram, & akurasi piksel K1–K9 (cepat & thread-safe)
+    _notify(0.15, "Menghitung ENL, Otsu, histogram, dan akurasi piksel K1-K9 di GEE...")
     batch_payload = ee.Dictionary(
         {
             "s1_flood_date": s1_flood.date().format("YYYY-MM-dd"),
             "s2_reference_date": s2_flood.date().format("YYYY-MM-dd"),
-            "mndwi_water_proportion": prop_air,
+            "mndwi_water_proportion": prop_air_clear_sky,
+            "mndwi_water_proportion_total_roi": prop_air_total_roi,
             "roi_area_km2": roi_area_km2,
+            "enl_zone_mean_db": enl_zone_diag.get("VV_dB_mean"),
+            "enl_zone_std_db": enl_zone_diag.get("VV_dB_stdDev"),
             "enl_raw": _compute_enl(s1_raw_db),
             "enl_med": _compute_enl(s1_med_db),
             "enl_lee": _compute_enl(s1_lee_db),
@@ -396,7 +425,7 @@ def run_gee_v6_pipeline(
 
     raw_metrics: dict[str, dict[str, Any]] = batch_payload.get("metrics", {})
 
-    # 2. Hitung Connected Components secara berurutan (100% aman dari race httplib2)
+    # Hitung Connected Components secara berurutan (aman dari race httplib2)
     if cfg.compute_connected_components:
         codes = list(config_images.keys())
         for idx, code in enumerate(codes, start=1):
@@ -421,21 +450,38 @@ def run_gee_v6_pipeline(
         for code in config_images:
             raw_metrics[code]["connected_components"] = None
 
-    # 3. Hasilkan Tile URLs secara berurutan (aman & deterministik)
-    _notify(0.80, "Membuat tile layer peta GEE...")
-    tile_jobs: list[tuple[str, Any, dict[str, Any]]] = [
-        ("s1_raw", s1_raw_db, {"min": -25, "max": 0}),
-        ("s1_median", s1_med_db, {"min": -25, "max": 0}),
-        ("s1_lee", s1_lee_db, {"min": -25, "max": 0}),
-        (
-            "ref_mndwi",
-            ref_flood.selfMask(),
-            {"palette": [MAP_LAYER_SPECS["ref_mndwi"].color_hex]},
-        ),
-    ] + [
-        (code, img.selfMask(), {"palette": [MAP_LAYER_SPECS[code].color_hex]})
-        for code, img in config_images.items()
-    ]
+    # Outline kuning kandidat zona homogen ENL & Peta Error 3 Warna (TP/FP/FN)
+    enl_outline = ee.Image().byte().paint(
+        featureCollection=ee.FeatureCollection([ee.Feature(homogeneous_zone)]),
+        color=1,
+        width=2,
+    )
+    err_vis = {"min": 1, "max": 3, "palette": CONFUSION_PALETTE}
+
+    _notify(0.80, "Membuat tile layer peta GEE (termasuk Zona ENL & Peta Error 3 Warna)...")
+    tile_jobs: list[tuple[str, Any, dict[str, Any]]] = (
+        [
+            ("enl_zone", enl_outline, {"palette": [MAP_LAYER_SPECS["enl_zone"].color_hex]}),
+            ("s1_raw", s1_raw_db, {"min": -25, "max": 0}),
+            ("s1_median", s1_med_db, {"min": -25, "max": 0}),
+            ("s1_lee", s1_lee_db, {"min": -25, "max": 0}),
+            (
+                "ref_mndwi",
+                ref_flood.selfMask(),
+                {"palette": [MAP_LAYER_SPECS["ref_mndwi"].color_hex]},
+            ),
+        ]
+        + [
+            (code, img.selfMask(), {"palette": [MAP_LAYER_SPECS[code].color_hex]})
+            for code, img in config_images.items()
+        ]
+        + [
+            ("err_K1", _make_confusion_map(k1, ref_eval, clear_sky_mask), err_vis),
+            ("err_K3", _make_confusion_map(k3, ref_eval, clear_sky_mask), err_vis),
+            ("err_K5", _make_confusion_map(k5, ref_eval, clear_sky_mask), err_vis),
+            ("err_K9", _make_confusion_map(k9, ref_eval, clear_sky_mask), err_vis),
+        ]
+    )
 
     tile_urls: dict[str, str] = {}
     for idx, (layer_key, ee_img, vis) in enumerate(tile_jobs, start=1):
@@ -447,7 +493,7 @@ def run_gee_v6_pipeline(
 
     win_size = cfg.speckle_radius * 2 + 1
     se_size = cfg.morph_radius * 2 + 1
-    # Normalisasi nama filter & morfologi ke label standar agar kompatibel dengan selector
+
     std_specs = [
         ("Tanpa Filter (Raw GRD)", "Tanpa Morfologi", "K1"),
         ("Tanpa Filter (Raw GRD)", "Morphological Opening (3x3)", "K2"),
@@ -455,9 +501,9 @@ def run_gee_v6_pipeline(
         ("Median Filter (5x5)", "Tanpa Morfologi", "K4"),
         ("Median Filter (5x5)", "Morphological Opening (3x3)", "K5"),
         ("Median Filter (5x5)", "Morphological Closing (3x3)", "K6"),
-        ("Refined Lee Filter (5x5)", "Tanpa Morfologi", "K7"),
-        ("Refined Lee Filter (5x5)", "Morphological Opening (3x3)", "K8"),
-        ("Refined Lee Filter (5x5)", "Morphological Closing (3x3)", "K9"),
+        (LEE_FILTER_LABEL, "Tanpa Morfologi", "K7"),
+        (LEE_FILTER_LABEL, "Morphological Opening (3x3)", "K8"),
+        (LEE_FILTER_LABEL, "Morphological Closing (3x3)", "K9"),
     ]
 
     k1_k9_rows = []
@@ -492,9 +538,15 @@ def run_gee_v6_pipeline(
             "s1_preflood_period": f"{cfg.preflood_start} s.d. {cfg.preflood_end}",
             "s2_reference_date": batch_payload.get("s2_reference_date"),
             "mndwi_water_proportion": batch_payload.get("mndwi_water_proportion"),
+            "mndwi_water_proportion_total_roi": batch_payload.get(
+                "mndwi_water_proportion_total_roi"
+            ),
             "otsu_min_water_proportion": 0.10,
             "roi_area_km2": batch_payload.get("roi_area_km2"),
             "roi_bbox": list(cfg.roi_bounds),
+            "homogeneous_zone_bbox": list(cfg.homogeneous_bounds),
+            "enl_zone_mean_db": batch_payload.get("enl_zone_mean_db"),
+            "enl_zone_std_db": batch_payload.get("enl_zone_std_db"),
             "speckle_window": f"{win_size}×{win_size}",
             "morph_se": f"{se_size}×{se_size}",
         },
@@ -505,7 +557,7 @@ def run_gee_v6_pipeline(
                 "window": "—",
                 "enl": batch_payload.get("enl_raw"),
                 "visual_note": "Citra mentah tanpa peredaman speckle.",
-                "verification_status": "Live GEE",
+                "verification_status": "Live GEE (cek diagnostik zona ENL)",
             },
             {
                 "filter_key": "Median Filter (5x5)",
@@ -513,42 +565,123 @@ def run_gee_v6_pipeline(
                 "window": f"{win_size} × {win_size}",
                 "enl": batch_payload.get("enl_med"),
                 "visual_note": "Area homogen halus, tepi objek cenderung membulat.",
-                "verification_status": "Live GEE",
+                "verification_status": "Live GEE (cek diagnostik zona ENL)",
             },
             {
-                "filter_key": "Refined Lee Filter (5x5)",
-                "label": "Refined Lee Filter",
+                "filter_key": LEE_FILTER_LABEL,
+                "label": "Lee Adaptif (pendekatan Refined Lee)",
                 "window": f"{win_size} × {win_size}",
                 "enl": batch_payload.get("enl_lee"),
-                "visual_note": "Lee adaptif non-direksional menjaga ketajaman tepi.",
-                "verification_status": "Live GEE",
+                "visual_note": "Lee adaptif MMSE non-direksional menjaga ketajaman tepi.",
+                "verification_status": "Live GEE (cek diagnostik zona ENL)",
             },
         ],
         "otsu_thresholds": [
             {
                 "config_code": "K1",
                 "filter_key": "Tanpa Filter (Raw GRD)",
-                "condition": "K1 — Tanpa Filter (Raw)",
+                "condition": "K1 – Tanpa Filter (Raw)",
                 "threshold_db": batch_payload.get("th_raw"),
             },
             {
                 "config_code": "K4",
                 "filter_key": "Median Filter (5x5)",
-                "condition": f"K4 — Median Filter {win_size}×{win_size}",
+                "condition": f"K4 – Median Filter {win_size}×{win_size}",
                 "threshold_db": batch_payload.get("th_med"),
             },
             {
                 "config_code": "K7",
-                "filter_key": "Refined Lee Filter (5x5)",
-                "condition": f"K7 — Refined Lee Filter {win_size}×{win_size}",
+                "filter_key": LEE_FILTER_LABEL,
+                "condition": f"K7 – Lee Adaptif (pendekatan Refined Lee) {win_size}×{win_size}",
                 "threshold_db": batch_payload.get("th_lee"),
             },
         ],
         "histograms": {
             "Tanpa Filter (Raw GRD)": _parse_hist(batch_payload.get("hist_raw", [])),
             "Median Filter (5x5)": _parse_hist(batch_payload.get("hist_med", [])),
-            "Refined Lee Filter (5x5)": _parse_hist(batch_payload.get("hist_lee", [])),
+            LEE_FILTER_LABEL: _parse_hist(batch_payload.get("hist_lee", [])),
         },
         "k1_k9_metrics": k1_k9_rows,
         "tile_urls": tile_urls,
     }
+
+
+def export_results_to_json(
+    results: dict[str, Any],
+    output_path: Path = DATA_FILE,
+) -> Path:
+    """Menyimpan hasil satu run ke file JSON (tanpa tile URL sementara)."""
+    payload = {k: v for k, v in results.items() if k != "tile_urls"}
+    payload["source"] = "gee_live_export"
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    output_path.write_text(
+        json.dumps(payload, indent=2, ensure_ascii=False),
+        encoding="utf-8",
+    )
+    return output_path
+
+
+def _check_reproduction_guard(results: dict[str, Any]) -> tuple[bool, list[str]]:
+    """Memeriksa kesesuaian ambang Otsu & F1 K3 terhadap run JS baseline sebelum menimpa JSON."""
+    warnings: list[str] = []
+    th_map = {row["config_code"]: row["threshold_db"] for row in results["otsu_thresholds"]}
+    expected_th = {"K1": -13.85, "K4": -14.05, "K7": -13.75}
+    for code, exp in expected_th.items():
+        actual = th_map.get(code)
+        if actual is None or abs(actual - exp) > 0.15:
+            warnings.append(f"Threshold {code} meleset: {actual} dB (baseline {exp} dB)")
+
+    k3_row = next((r for r in results["k1_k9_metrics"] if r["code"] == "K3"), None)
+    k3_f1 = k3_row.get("f1_score") if k3_row else None
+    if k3_f1 is None or abs(k3_f1 - 0.605) > 0.01:
+        warnings.append(f"F1 K3 meleset: {k3_f1} (baseline ~0.605)")
+
+    mean_db = results["metadata"].get("enl_zone_mean_db")
+    if mean_db is None or mean_db >= -16.0:
+        warnings.append(f"Mean dB zona ENL = {mean_db} dB (belum < -16.0 dB; geser kandidat zona)")
+
+    return (len(warnings) == 0), warnings
+
+
+if __name__ == "__main__":
+    ok, msg = initialize_gee()
+    print(msg)
+    if not ok:
+        raise SystemExit(1)
+
+    res = run_gee_v6_pipeline(
+        GeeRunConfig(),
+        progress_cb=lambda frac, txt: print(f"[{int(frac * 100):3d}%] {txt}"),
+    )
+    meta = res["metadata"]
+    print("\n=== RINGKASAN HASIL RUN PIPELINE GEE ===")
+    print(f"Proporsi air bebas awan : {meta['mndwi_water_proportion']:.4f}")
+    print(f"Proporsi air total ROI  : {meta['mndwi_water_proportion_total_roi']:.4f}")
+    print(
+        f"Diagnostik zona ENL     : mean = {meta['enl_zone_mean_db']:.2f} dB, "
+        f"stdDev = {meta['enl_zone_std_db']:.2f} dB (target mean < -16 dB)"
+    )
+    for row in res["otsu_thresholds"]:
+        print(f"  Otsu {row['config_code']}: {row['threshold_db']:.2f} dB")
+    for row in res["enl_results"]:
+        print(f"  ENL {row['label']}: {row['enl']:.4f}")
+
+    print("\nKode | Precision | Recall |   F1   |  IoU   | Luas (km2) |   CC")
+    for m in res["k1_k9_metrics"]:
+        print(
+            f"{m['code']:4s} | {m['precision']:9.4f} | {m['recall']:6.4f} | "
+            f"{m['f1_score']:6.4f} | {m['iou']:6.4f} | {m['flood_area_km2']:10.2f} | "
+            f"{m['connected_components']}"
+        )
+
+    passed, issues = _check_reproduction_guard(res)
+    if passed:
+        saved = export_results_to_json(res, DATA_FILE)
+        print(f"\n[OK] Cek reproduksi & diagnostik ENL lolos. Baseline diperbarui: {saved}")
+    else:
+        candidate_path = DATA_FILE.with_name("experiment_results_candidate.json")
+        saved = export_results_to_json(res, candidate_path)
+        print("\n[PERLU CEK] JSON baseline lama TIDAK ditimpa karena ada temuan berikut:")
+        for item in issues:
+            print(f"  - {item}")
+        print(f"Hasil run disimpan terpisah untuk inspeksi ke: {saved}")
