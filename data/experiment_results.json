@@ -1,0 +1,169 @@
+{
+  "metadata": {
+    "s1_flood_date": "2024-03-15",
+    "s1_preflood_period": "2024-01-01 s.d. 2024-01-31 (Komposit Median)",
+    "s2_reference_date": "2024-03-23",
+    "mndwi_water_proportion": 0.33383241883469367,
+    "otsu_min_water_proportion": 0.10,
+    "roi_area_km2": 190.0,
+    "roi_dimensions_km": "15,5 × 12 km",
+    "roi_bbox": [110.68, -6.90, 110.82, -6.79]
+  },
+  "enl_results": [
+    {
+      "filter_key": "Tanpa Filter (Raw GRD)",
+      "label": "Tanpa Filter (Raw GRD)",
+      "window": "—",
+      "enl": 0.29,
+      "visual_note": "Bintik gelap-terang (speckle granular) kasar pada sawah dan genangan.",
+      "verification_status": "Hasil awal — perlu verifikasi ulang di zona air solid"
+    },
+    {
+      "filter_key": "Median Filter (5x5)",
+      "label": "Median Filter",
+      "window": "5 × 5",
+      "enl": 1.29,
+      "visual_note": "Area homogen halus, namun tepi jalan/sungai tampak membulat.",
+      "verification_status": "Hasil awal — perlu verifikasi ulang di zona air solid"
+    },
+    {
+      "filter_key": "Refined Lee Filter (5x5)",
+      "label": "Refined Lee Filter",
+      "window": "5 × 5",
+      "enl": 0.43,
+      "visual_note": "Derau teredam, batas koridor jalan dan sungai tetap tajam.",
+      "verification_status": "Hasil awal — Lee adaptif non-direksional (perlu verifikasi)"
+    }
+  ],
+  "otsu_thresholds": [
+    {
+      "config_code": "K1",
+      "filter_key": "Tanpa Filter (Raw GRD)",
+      "condition": "K1 — Tanpa Filter (Raw)",
+      "threshold_db": -13.85
+    },
+    {
+      "config_code": "K4",
+      "filter_key": "Median Filter (5x5)",
+      "condition": "K4 — Median Filter 5×5",
+      "threshold_db": -14.05
+    },
+    {
+      "config_code": "K7",
+      "filter_key": "Refined Lee Filter (5x5)",
+      "condition": "K7 — Refined Lee Filter 5×5",
+      "threshold_db": -13.75
+    }
+  ],
+  "k1_k9_metrics": [
+    {
+      "code": "K1",
+      "filter_speckle": "Tanpa Filter (Raw GRD)",
+      "morphology": "Tanpa Morfologi",
+      "precision": null,
+      "recall": null,
+      "f1_score": null,
+      "iou": null,
+      "flood_area_km2": null,
+      "connected_components": null,
+      "note": "Baseline — penuh bintik false positive di daratan & genangan berlubang"
+    },
+    {
+      "code": "K2",
+      "filter_speckle": "Tanpa Filter (Raw GRD)",
+      "morphology": "Morphological Opening (3x3)",
+      "precision": null,
+      "recall": null,
+      "f1_score": null,
+      "iou": null,
+      "flood_area_km2": null,
+      "connected_components": null,
+      "note": "Opening mengikis bintik noise namun memutus jalur sempit"
+    },
+    {
+      "code": "K3",
+      "filter_speckle": "Tanpa Filter (Raw GRD)",
+      "morphology": "Morphological Closing (3x3)",
+      "precision": null,
+      "recall": null,
+      "f1_score": 0.605,
+      "iou": 0.433,
+      "flood_area_km2": null,
+      "connected_components": null,
+      "note": "Metrik piksel tertinggi (F1 = 0,605; IoU = 0,433)"
+    },
+    {
+      "code": "K4",
+      "filter_speckle": "Median Filter (5x5)",
+      "morphology": "Tanpa Morfologi",
+      "precision": null,
+      "recall": null,
+      "f1_score": null,
+      "iou": null,
+      "flood_area_km2": null,
+      "connected_components": null,
+      "note": "Derau halus namun batas koridor membulat"
+    },
+    {
+      "code": "K5",
+      "filter_speckle": "Median Filter (5x5)",
+      "morphology": "Morphological Opening (3x3)",
+      "precision": null,
+      "recall": null,
+      "f1_score": null,
+      "iou": null,
+      "flood_area_km2": null,
+      "connected_components": null,
+      "note": "Koridor Jalan Nasional Pantura terputus-putus akibat erosi"
+    },
+    {
+      "code": "K6",
+      "filter_speckle": "Median Filter (5x5)",
+      "morphology": "Morphological Closing (3x3)",
+      "precision": null,
+      "recall": null,
+      "f1_score": null,
+      "iou": null,
+      "flood_area_km2": null,
+      "connected_components": null,
+      "note": "Closing menutup lubang genangan pasca Median Filter"
+    },
+    {
+      "code": "K7",
+      "filter_speckle": "Refined Lee Filter (5x5)",
+      "morphology": "Tanpa Morfologi",
+      "precision": null,
+      "recall": null,
+      "f1_score": null,
+      "iou": null,
+      "flood_area_km2": null,
+      "connected_components": null,
+      "note": "Peta banjir bersih dengan batas genangan tetap tajam"
+    },
+    {
+      "code": "K8",
+      "filter_speckle": "Refined Lee Filter (5x5)",
+      "morphology": "Morphological Opening (3x3)",
+      "precision": null,
+      "recall": null,
+      "f1_score": null,
+      "iou": null,
+      "flood_area_km2": null,
+      "connected_components": null,
+      "note": "Opening menurunkan F1 dan mengikis tepi koridor banjir"
+    },
+    {
+      "code": "K9",
+      "filter_speckle": "Refined Lee Filter (5x5)",
+      "morphology": "Morphological Closing (3x3)",
+      "precision": null,
+      "recall": null,
+      "f1_score": null,
+      "iou": null,
+      "flood_area_km2": null,
+      "connected_components": null,
+      "note": "Kompromi visual & konektivitas koridor Pantura terbaik (utuh menyambung)"
+    }
+  ]
+}
+

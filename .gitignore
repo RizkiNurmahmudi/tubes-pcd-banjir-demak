@@ -31,6 +31,7 @@ share/python-wheels/
 venv/
 env/
 ENV/
+.streamlit/secrets.toml
 
 # Dataset biner (ukuran besar, tidak di-commit ke repository)
 # Hanya metadata.csv dan script yang di-commit ke Git.
