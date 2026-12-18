@@ -1,0 +1,32 @@
+{
+  "total_cited": 38,
+  "unused_keys": [],
+  "primary_count": 35,
+  "primary_pct": 92.1,
+  "last5yr_count": 27,
+  "last5yr_pct": 71.1,
+  "doi_count": 35,
+  "distinct_journals": 27,
+  "top_journals": [
+    [
+      "Remote Sensing",
+      5
+    ],
+    [
+      "Water",
+      2
+    ],
+    [
+      "International Journal of Applied Earth Observation and Geoinformation",
+      2
+    ],
+    [
+      "IEEE Transactions on Geoscience and Remote Sensing",
+      2
+    ],
+    [
+      "IEEE Journal of Selected Topics in Applied Earth Observations and Remote Sensing",
+      2
+    ]
+  ]
+}

@@ -1,0 +1,665 @@
+[
+  {
+    "doi": "10.1109/tsmc.1979.4310076",
+    "type": "journal-article",
+    "authors": [
+      "N. Otsu"
+    ],
+    "title": "A Threshold Selection Method from Gray-Level Histograms",
+    "journal": "IEEE Transactions on Systems, Man, and Cybernetics",
+    "year": 1979,
+    "volume": "9",
+    "issue": "1",
+    "page": "62-66",
+    "is_primary": true
+  },
+  {
+    "doi": "10.1109/tpami.1980.4766994",
+    "type": "journal-article",
+    "authors": [
+      "J. S. Lee"
+    ],
+    "title": "Digital Image Enhancement and Noise Filtering by Use of Local Statistics",
+    "journal": "IEEE Transactions on Pattern Analysis and Machine Intelligence",
+    "year": 1980,
+    "volume": "PAMI-2",
+    "issue": "2",
+    "page": "165-168",
+    "is_primary": true
+  },
+  {
+    "doi": "10.1080/01431160600589179",
+    "type": "journal-article",
+    "authors": [
+      "H. Xu"
+    ],
+    "title": "Modification of normalised difference water index (NDWI) to enhance open water features in remotely sensed imagery",
+    "journal": "International Journal of Remote Sensing",
+    "year": 2006,
+    "volume": "27",
+    "issue": "14",
+    "page": "3025-3033",
+    "is_primary": true
+  },
+  {
+    "doi": "10.1029/2005rg000183",
+    "type": "journal-article",
+    "authors": [
+      "T. G. Farr",
+      "P. A. Rosen",
+      "E. Caro",
+      "R. Crippen",
+      "R. Duren",
+      "S. Hensley",
+      "M. Kobrick",
+      "M. Paller",
+      "E. Rodriguez",
+      "L. Roth",
+      "D. Seal",
+      "S. Shaffer",
+      "J. Shimada",
+      "J. Umland",
+      "M. Werner",
+      "M. Oskin",
+      "D. Burbank",
+      "D. Alsdorf"
+    ],
+    "title": "The Shuttle Radar Topography Mission",
+    "journal": "Reviews of Geophysics",
+    "year": 2007,
+    "volume": "45",
+    "issue": "2",
+    "page": "2005RG000183",
+    "is_primary": true
+  },
+  {
+    "doi": "10.5244/c.27.32",
+    "type": "proceedings-article",
+    "authors": [
+      "G. Csurka",
+      "D. Larlus",
+      "F. Perronnin"
+    ],
+    "title": "What is a good evaluation measure for semantic segmentation?",
+    "journal": "Proceedings of the British Machine Vision Conference 2013",
+    "year": 2013,
+    "volume": "",
+    "issue": "",
+    "page": "32.1-32.11",
+    "is_primary": true
+  },
+  {
+    "doi": "10.1038/nature20584",
+    "type": "journal-article",
+    "authors": [
+      "J. F. Pekel",
+      "A. Cottam",
+      "N. Gorelick",
+      "A. S. Belward"
+    ],
+    "title": "High-resolution mapping of global surface water and its long-term changes",
+    "journal": "Nature",
+    "year": 2016,
+    "volume": "540",
+    "issue": "7633",
+    "page": "418-422",
+    "is_primary": true
+  },
+  {
+    "doi": "10.3390/w11040786",
+    "type": "journal-article",
+    "authors": [
+      "H. Cao",
+      "H. Zhang",
+      "C. Wang",
+      "B. Zhang"
+    ],
+    "title": "Operational Flood Detection Using Sentinel-1 SAR Data over Large Areas",
+    "journal": "Water",
+    "year": 2019,
+    "volume": "11",
+    "issue": "4",
+    "page": "786",
+    "is_primary": true
+  },
+  {
+    "doi": "10.3390/rs12152469",
+    "type": "journal-article",
+    "authors": [
+      "K. N. Markert",
+      "A. M. Markert",
+      "T. Mayer",
+      "C. Nauman",
+      "A. Haag",
+      "A. Poortinga",
+      "B. Bhandari",
+      "N. S. Thwal",
+      "T. Kunlamai",
+      "F. Chishtie",
+      "M. Kwant",
+      "K. Phongsapan",
+      "N. Clinton",
+      "P. Towashiraporn",
+      "D. Saah"
+    ],
+    "title": "Comparing Sentinel-1 Surface Water Mapping Algorithms and Radiometric Terrain Correction Processing in Southeast Asia Utilizing Google Earth Engine",
+    "journal": "Remote Sensing",
+    "year": 2020,
+    "volume": "12",
+    "issue": "15",
+    "page": "2469",
+    "is_primary": true
+  },
+  {
+    "doi": "10.1371/journal.pone.0237324",
+    "type": "journal-article",
+    "authors": [
+      "V. Tiwari",
+      "V. Kumar",
+      "M. A. Matin",
+      "A. Thapa",
+      "W. L. Ellenburg",
+      "N. Gupta",
+      "S. Thapa"
+    ],
+    "title": "Flood inundation mapping- Kerala 2018; Harnessing the power of SAR, automatic threshold detection method and Google Earth Engine",
+    "journal": "PLOS ONE",
+    "year": 2020,
+    "volume": "15",
+    "issue": "8",
+    "page": "e0237324",
+    "is_primary": true
+  },
+  {
+    "doi": "10.3390/rs13101954",
+    "type": "journal-article",
+    "authors": [
+      "A. Mullissa",
+      "A. Vollrath",
+      "C. Odongo-Braun",
+      "B. Slagter",
+      "J. Balling",
+      "Y. Gou",
+      "N. Gorelick",
+      "J. Reiche"
+    ],
+    "title": "Sentinel-1 SAR Backscatter Analysis Ready Data Preparation in Google Earth Engine",
+    "journal": "Remote Sensing",
+    "year": 2021,
+    "volume": "13",
+    "issue": "10",
+    "page": "1954",
+    "is_primary": true
+  },
+  {
+    "doi": "10.1109/cvpr46437.2021.01508",
+    "type": "proceedings-article",
+    "authors": [
+      "B. Cheng",
+      "R. Girshick",
+      "P. Dollar",
+      "A. C. Berg",
+      "A. Kirillov"
+    ],
+    "title": "Boundary IoU: Improving Object-Centric Image Segmentation Evaluation",
+    "journal": "2021 IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)",
+    "year": 2021,
+    "volume": "",
+    "issue": "",
+    "page": "15334-15342",
+    "is_primary": true
+  },
+  {
+    "doi": "10.3390/rs14225721",
+    "type": "journal-article",
+    "authors": [
+      "K. H. Tran",
+      "M. Menenti",
+      "L. Jia"
+    ],
+    "title": "Surface Water Mapping and Flood Monitoring in the Mekong Delta Using Sentinel-1 SAR Time Series and Otsu Threshold",
+    "journal": "Remote Sensing",
+    "year": 2022,
+    "volume": "14",
+    "issue": "22",
+    "page": "5721",
+    "is_primary": true
+  },
+  {
+    "doi": "10.3390/rs14153673",
+    "type": "journal-article",
+    "authors": [
+      "B. Bauer-Marschallinger",
+      "S. Cao",
+      "M. E. Tupas",
+      "F. Roth",
+      "C. Navacchi",
+      "T. Melzer",
+      "V. Freeman",
+      "W. Wagner"
+    ],
+    "title": "Satellite-Based Flood Mapping through Bayesian Inference from a Sentinel-1 SAR Datacube",
+    "journal": "Remote Sensing",
+    "year": 2022,
+    "volume": "14",
+    "issue": "15",
+    "page": "3673",
+    "is_primary": true
+  },
+  {
+    "doi": "10.1109/tgrs.2022.3199036",
+    "type": "journal-article",
+    "authors": [
+      "J. Zhao",
+      "Y. Li",
+      "P. Matgen",
+      "R. Pelich",
+      "R. Hostache",
+      "W. Wagner",
+      "M. Chini"
+    ],
+    "title": "Urban-Aware U-Net for Large-Scale Urban Flood Mapping Using Multitemporal Sentinel-1 Intensity and Interferometric Coherence",
+    "journal": "IEEE Transactions on Geoscience and Remote Sensing",
+    "year": 2022,
+    "volume": "60",
+    "issue": "",
+    "page": "1-21",
+    "is_primary": true
+  },
+  {
+    "doi": "10.1109/jstars.2022.3152127",
+    "type": "journal-article",
+    "authors": [
+      "M. Bereczky",
+      "M. Wieland",
+      "C. Krullikowski",
+      "S. Martinis",
+      "S. Plank"
+    ],
+    "title": "Sentinel-1-Based Water and Flood Mapping: Benchmarking Convolutional Neural Networks Against an Operational Rule-Based Processing Chain",
+    "journal": "IEEE Journal of Selected Topics in Applied Earth Observations and Remote Sensing",
+    "year": 2022,
+    "volume": "15",
+    "issue": "",
+    "page": "2023-2036",
+    "is_primary": true
+  },
+  {
+    "doi": "10.1109/jstars.2022.3155559",
+    "type": "journal-article",
+    "authors": [
+      "G. I. Drakonakis",
+      "G. Tsagkatakis",
+      "K. Fotiadou",
+      "P. Tsakalides"
+    ],
+    "title": "OmbriaNet—Supervised Flood Mapping via Convolutional Neural Networks Using Multitemporal Sentinel-1 and Sentinel-2 Data Fusion",
+    "journal": "IEEE Journal of Selected Topics in Applied Earth Observations and Remote Sensing",
+    "year": 2022,
+    "volume": "15",
+    "issue": "",
+    "page": "2341-2356",
+    "is_primary": true
+  },
+  {
+    "doi": "10.1016/j.jag.2022.103002",
+    "type": "journal-article",
+    "authors": [
+      "M. Tazmul Islam",
+      "Q. Meng"
+    ],
+    "title": "An exploratory study of Sentinel-1 SAR for rapid urban flood mapping on Google Earth Engine",
+    "journal": "International Journal of Applied Earth Observation and Geoinformation",
+    "year": 2022,
+    "volume": "113",
+    "issue": "",
+    "page": "103002",
+    "is_primary": true
+  },
+  {
+    "doi": "10.1007/s11069-022-05428-2",
+    "type": "journal-article",
+    "authors": [
+      "P. Tripathy",
+      "T. Malladi"
+    ],
+    "title": "Global Flood Mapper: a novel Google Earth Engine application for rapid flood mapping using Sentinel-1 SAR",
+    "journal": "Natural Hazards",
+    "year": 2022,
+    "volume": "114",
+    "issue": "2",
+    "page": "1341-1363",
+    "is_primary": true
+  },
+  {
+    "doi": "10.1007/s12524-021-01487-3",
+    "type": "journal-article",
+    "authors": [
+      "H. Kumar",
+      "S. K. Karwariya",
+      "R. Kumar"
+    ],
+    "title": "Google Earth Engine-Based Identification of Flood Extent and Flood-Affected Paddy Rice Fields Using Sentinel-2 MSI and Sentinel-1 SAR Data in Bihar State, India",
+    "journal": "Journal of the Indian Society of Remote Sensing",
+    "year": 2022,
+    "volume": "50",
+    "issue": "5",
+    "page": "791-803",
+    "is_primary": true
+  },
+  {
+    "doi": "10.1029/2022wr033155",
+    "type": "journal-article",
+    "authors": [
+      "T. H. Nguyen",
+      "S. Ricci",
+      "A. Piacentini",
+      "C. Fatras",
+      "P. Kettig",
+      "G. Blanchet",
+      "S. Peña Luque",
+      "S. Baillarin"
+    ],
+    "title": "Dual State‐Parameter Assimilation of SAR‐Derived Wet Surface Ratio for Improving Fluvial Flood Reanalysis",
+    "journal": "Water Resources Research",
+    "year": 2022,
+    "volume": "58",
+    "issue": "11",
+    "page": "e2022WR033155",
+    "is_primary": true
+  },
+  {
+    "doi": "10.3390/rs15051200",
+    "type": "journal-article",
+    "authors": [
+      "M. E. Tupas",
+      "F. Roth",
+      "B. Bauer-Marschallinger",
+      "W. Wagner"
+    ],
+    "title": "An Intercomparison of Sentinel-1 Based Change Detection Algorithms for Flood Mapping",
+    "journal": "Remote Sensing",
+    "year": 2023,
+    "volume": "15",
+    "issue": "5",
+    "page": "1200",
+    "is_primary": true
+  },
+  {
+    "doi": "10.3390/w15122182",
+    "type": "journal-article",
+    "authors": [
+      "S. Jarrett",
+      "D. Hölbling"
+    ],
+    "title": "Spatial Evaluation of a Natural Flood Management Project Using SAR Change Detection",
+    "journal": "Water",
+    "year": 2023,
+    "volume": "15",
+    "issue": "12",
+    "page": "2182",
+    "is_primary": true
+  },
+  {
+    "doi": "10.1007/s11042-023-17648-0",
+    "type": "journal-article",
+    "authors": [
+      "S. V. Parhad",
+      "K. K. Warhade",
+      "S. S. Shitole"
+    ],
+    "title": "Speckle noise reduction in SAR images using improved filtering and supervised classification",
+    "journal": "Multimedia Tools and Applications",
+    "year": 2024,
+    "volume": "83",
+    "issue": "18",
+    "page": "54615-54636",
+    "is_primary": true
+  },
+  {
+    "doi": "10.1016/j.jag.2024.103662",
+    "type": "journal-article",
+    "authors": [
+      "A. Jamali",
+      "S. K. Roy",
+      "L. Hashemi Beni",
+      "B. Pradhan",
+      "J. Li",
+      "P. Ghamisi"
+    ],
+    "title": "Residual wave vision U-Net for flood mapping using dual polarization Sentinel-1 SAR imagery",
+    "journal": "International Journal of Applied Earth Observation and Geoinformation",
+    "year": 2024,
+    "volume": "127",
+    "issue": "",
+    "page": "103662",
+    "is_primary": true
+  },
+  {
+    "doi": "10.1016/j.rsase.2024.101337",
+    "type": "journal-article",
+    "authors": [
+      "D. A. Novresiandi",
+      "A. Setiyoko",
+      "N. Indriasari",
+      "K. W. Veronica",
+      "M. E. Budiono",
+      "Dianovita",
+      "Q. Amriyah",
+      "M. Subehi"
+    ],
+    "title": "Evaluation of speckle filtering configurations on Sentinel-1 SAR backscatter analysis ready data (S1ARD) preparation framework on the google earth engine platform for supporting rice monitoring activities",
+    "journal": "Remote Sensing Applications: Society and Environment",
+    "year": 2024,
+    "volume": "36",
+    "issue": "",
+    "page": "101337",
+    "is_primary": true
+  },
+  {
+    "doi": "10.1016/j.nhres.2024.01.002",
+    "type": "journal-article",
+    "authors": [
+      "S. Halder",
+      "S. Bose"
+    ],
+    "title": "Sustainable flood hazard mapping with GLOF: A Google Earth Engine approach",
+    "journal": "Natural Hazards Research",
+    "year": 2024,
+    "volume": "4",
+    "issue": "4",
+    "page": "573-578",
+    "is_primary": true
+  },
+  {
+    "doi": "10.12962/geoid.v19i2.1207",
+    "type": "journal-article",
+    "authors": [
+      "N. S. Irbah",
+      "L. M. Jaelani"
+    ],
+    "title": "Spatial Analysis of Flood Inundation From Sentinel-1 Imagery Using Google Earth Engine (Case Study: Bengawan Jero Lamongan Regency)",
+    "journal": "GEOID",
+    "year": 2024,
+    "volume": "19",
+    "issue": "2",
+    "page": "202-211",
+    "is_primary": true
+  },
+  {
+    "doi": "10.1007/s43832-025-00199-w",
+    "type": "journal-article",
+    "authors": [
+      "D. Phiri",
+      "C. Mulenga",
+      "V. R. Nyirenda"
+    ],
+    "title": "Mapping flood extent of Cyclone Freddy using Sentinel-1 SAR data in Google Earth Engine in Southern Malawi",
+    "journal": "Discover Water",
+    "year": 2025,
+    "volume": "5",
+    "issue": "1",
+    "page": "12",
+    "is_primary": true
+  },
+  {
+    "doi": "10.1080/10106049.2025.2512188",
+    "type": "journal-article",
+    "authors": [
+      "Z. Zhang",
+      "J. Xiong",
+      "X. Li",
+      "Y. Li",
+      "J. Liu"
+    ],
+    "title": "A SAR-based flood mapping approach: application of SAR-SIFT registration and modified DeepLabV3 segmentation in flood hazard assessment",
+    "journal": "Geocarto International",
+    "year": 2025,
+    "volume": "40",
+    "issue": "1",
+    "page": "2512188",
+    "is_primary": true
+  },
+  {
+    "doi": "10.1109/tgrs.2025.3536090",
+    "type": "journal-article",
+    "authors": [
+      "A. Mestre-Quereda",
+      "J. M. Lopez-Sanchez"
+    ],
+    "title": "Deep Learning-Based Speckle Filtering for Polarimetric SAR Images. Application to Sentinel-1",
+    "journal": "IEEE Transactions on Geoscience and Remote Sensing",
+    "year": 2025,
+    "volume": "63",
+    "issue": "",
+    "page": "1-18",
+    "is_primary": true
+  },
+  {
+    "doi": "10.53824/ijddi.v5i1.93",
+    "type": "journal-article",
+    "authors": [
+      "M. S. Ruuhulhaq",
+      "A. Rohman",
+      "O. Shalih"
+    ],
+    "title": "Exploring Google Earth Engine for Flood Detection (A Case Study in Bandung City)",
+    "journal": "International Journal for Disaster and Development Interface",
+    "year": 2025,
+    "volume": "5",
+    "issue": "1",
+    "page": "24-46",
+    "is_primary": true
+  },
+  {
+    "doi": "10.5194/nhess-26-2387-2026",
+    "type": "journal-article",
+    "authors": [
+      "J. P. Travert",
+      "C. Goeury",
+      "S. Boyaval",
+      "V. Bacchi",
+      "F. Zaoui"
+    ],
+    "title": "Evaluating the effects of preprocessing, method selection, and hyperparameter tuning on SAR-based flood mapping and water depth estimation",
+    "journal": "Natural Hazards and Earth System Sciences",
+    "year": 2026,
+    "volume": "26",
+    "issue": "5",
+    "page": "2387-2413",
+    "is_primary": true
+  },
+  {
+    "doi": "10.3390/geomatics6030053",
+    "type": "journal-article",
+    "authors": [
+      "Ľ. Kseňak",
+      "K. Pukanská",
+      "K. Bartoš"
+    ],
+    "title": "Terrain-Dependent Effects of SAR Speckle Filtering on Land Cover Classification Using Sentinel-1",
+    "journal": "Geomatics",
+    "year": 2026,
+    "volume": "6",
+    "issue": "3",
+    "page": "53",
+    "is_primary": true
+  },
+  {
+    "doi": "10.14710/jwl.14.2.197-219",
+    "type": "journal-article",
+    "authors": [
+      "Z. A. Nadzir",
+      "M. R. Apriani",
+      "M. R. Darminto"
+    ],
+    "title": "Rapid Flood Mapping in Surabaya and Gresik using SAR and Optical Satellites: Leveraging Google Earth Engine for Timely Disaster Response",
+    "journal": "Jurnal Wilayah dan Lingkungan",
+    "year": 2026,
+    "volume": "14",
+    "issue": "2",
+    "page": "197-219",
+    "is_primary": true
+  },
+  {
+    "doi": "10.25299/jgeet.2026.11.3.29691",
+    "type": "journal-article",
+    "authors": [
+      "A. Dewantara",
+      "W. Widyatmanti",
+      "S. B. Wibowo"
+    ],
+    "title": "Sentinel-1 Estimated Maximum Flood Extent for Sub-District Flood Exposure Mapping in Makassar City, Indonesia",
+    "journal": "Journal of Geoscience, Engineering, Environment, and Technology",
+    "year": 2026,
+    "volume": "11",
+    "issue": "3",
+    "page": "595-603",
+    "is_primary": true
+  },
+  {
+    "key": "rdi2024",
+    "doi": null,
+    "type": "report",
+    "is_primary": false,
+    "authors": [
+      "Resilience Development Initiative (RDI Global)"
+    ],
+    "title": "Banjir Demak 2024: Tinjauan yang Dipercepat (Demak Flood 2024: A Rapid Review)",
+    "journal": "RDI Global Disaster Review, Bandung, Indonesia",
+    "date_str": "Mar. 2024",
+    "year": 2024,
+    "url": "https://rdiglobal.org/articles/view/8648/demak-banjir-2024-review-dipercepat",
+    "accessed": "Dec. 18, 2026"
+  },
+  {
+    "key": "sentinelasia2024",
+    "doi": null,
+    "type": "report",
+    "is_primary": false,
+    "authors": [
+      "Sentinel Asia / National Research and Innovation Agency (BRIN)"
+    ],
+    "title": "Flood in Central Java Island, Indonesia on 15 March, 2024",
+    "journal": "Sentinel Asia Disaster Management Support System (JAXA/BRIN)",
+    "date_str": "Mar. 2024",
+    "year": 2024,
+    "url": "https://sentinel-asia.org/EO/2024/article20240315ID.html",
+    "accessed": "Dec. 18, 2026"
+  },
+  {
+    "key": "kompas2024",
+    "doi": null,
+    "type": "news",
+    "is_primary": false,
+    "authors": [
+      "Kompas.com"
+    ],
+    "title": "Tanggul Sungai Wulan Jebol Lagi, Pantura Demak-Kudus Lumpuh Total",
+    "journal": "Kompas.com Regional",
+    "date_str": "Mar. 17, 2024",
+    "year": 2024,
+    "url": "https://regional.kompas.com/read/2024/03/17/093715578/tanggul-sungai-wulan-jebol-lagi-pantura-demak-kudus-lumpuh-total",
+    "accessed": "Dec. 18, 2026"
+  }
+]

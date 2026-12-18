@@ -58,6 +58,7 @@ class GeeRunConfig:
     speckle_radius: int = 2  # radius 2 -> jendela 5x5
     morph_radius: int = 1  # radius 1 -> elemen penstruktur 3x3
     compute_connected_components: bool = True
+    include_tile_urls: bool = True
 
 
 def check_gee_credentials_available() -> bool:
@@ -267,9 +268,14 @@ def run_gee_v6_pipeline(
         mndwi.gt(0.0).And(valid_mask).And(clear_sky_mask).rename("ref")
     )
 
-    prop_air = ref_flood.reduceRegion(
-        reducer=ee.Reducer.mean(), geometry=roi, scale=10, maxPixels=1e9
-    ).get("ref")
+    valid_clear_mask = valid_mask.And(clear_sky_mask)
+    prop_air_valid_clear_sky = (
+        ref_flood.updateMask(valid_clear_mask)
+        .reduceRegion(
+            reducer=ee.Reducer.mean(), geometry=roi, scale=10, maxPixels=1e9
+        )
+        .get("ref")
+    )
 
     roi_area_km2 = roi.area(1).divide(1e6)
 
@@ -374,7 +380,7 @@ def run_gee_v6_pipeline(
         {
             "s1_flood_date": s1_flood.date().format("YYYY-MM-dd"),
             "s2_reference_date": s2_flood.date().format("YYYY-MM-dd"),
-            "mndwi_water_proportion": prop_air,
+            "mndwi_water_proportion": prop_air_valid_clear_sky,
             "roi_area_km2": roi_area_km2,
             "enl_raw": _compute_enl(s1_raw_db),
             "enl_med": _compute_enl(s1_med_db),
@@ -422,28 +428,31 @@ def run_gee_v6_pipeline(
             raw_metrics[code]["connected_components"] = None
 
     # 3. Hasilkan Tile URLs secara berurutan (aman & deterministik)
-    _notify(0.80, "Membuat tile layer peta GEE...")
-    tile_jobs: list[tuple[str, Any, dict[str, Any]]] = [
-        ("s1_raw", s1_raw_db, {"min": -25, "max": 0}),
-        ("s1_median", s1_med_db, {"min": -25, "max": 0}),
-        ("s1_lee", s1_lee_db, {"min": -25, "max": 0}),
-        (
-            "ref_mndwi",
-            ref_flood.selfMask(),
-            {"palette": [MAP_LAYER_SPECS["ref_mndwi"].color_hex]},
-        ),
-    ] + [
-        (code, img.selfMask(), {"palette": [MAP_LAYER_SPECS[code].color_hex]})
-        for code, img in config_images.items()
-    ]
-
     tile_urls: dict[str, str] = {}
-    for idx, (layer_key, ee_img, vis) in enumerate(tile_jobs, start=1):
-        _notify(
-            0.80 + 0.19 * (idx / len(tile_jobs)),
-            f"Menyiapkan layer peta {layer_key} ({idx}/{len(tile_jobs)})...",
-        )
-        tile_urls[layer_key] = _build_tile_url(ee_img, vis)
+    if cfg.include_tile_urls:
+        _notify(0.80, "Membuat tile layer peta GEE...")
+        tile_jobs: list[tuple[str, Any, dict[str, Any]]] = [
+            ("s1_raw", s1_raw_db, {"min": -25, "max": 0}),
+            ("s1_median", s1_med_db, {"min": -25, "max": 0}),
+            ("s1_lee", s1_lee_db, {"min": -25, "max": 0}),
+            (
+                "ref_mndwi",
+                ref_flood.selfMask(),
+                {"palette": [MAP_LAYER_SPECS["ref_mndwi"].color_hex]},
+            ),
+        ] + [
+            (code, img.selfMask(), {"palette": [MAP_LAYER_SPECS[code].color_hex]})
+            for code, img in config_images.items()
+        ]
+
+        for idx, (layer_key, ee_img, vis) in enumerate(tile_jobs, start=1):
+            _notify(
+                0.80 + 0.19 * (idx / len(tile_jobs)),
+                f"Menyiapkan layer peta {layer_key} ({idx}/{len(tile_jobs)})...",
+            )
+            tile_urls[layer_key] = _build_tile_url(ee_img, vis)
+    else:
+        _notify(0.99, "Melewati pembuatan tile layer peta GEE (include_tile_urls=False).")
 
     win_size = cfg.speckle_radius * 2 + 1
     se_size = cfg.morph_radius * 2 + 1
@@ -492,6 +501,10 @@ def run_gee_v6_pipeline(
             "s1_preflood_period": f"{cfg.preflood_start} s.d. {cfg.preflood_end}",
             "s2_reference_date": batch_payload.get("s2_reference_date"),
             "mndwi_water_proportion": batch_payload.get("mndwi_water_proportion"),
+            "mndwi_water_proportion_valid_clear_sky": batch_payload.get(
+                "mndwi_water_proportion"
+            ),
+            "mndwi_water_proportion_scope": "valid_mask_and_clear_sky_mask (area valid bebas awan)",
             "otsu_min_water_proportion": 0.10,
             "roi_area_km2": batch_payload.get("roi_area_km2"),
             "roi_bbox": list(cfg.roi_bounds),
